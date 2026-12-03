@@ -1,0 +1,8 @@
+---
+- name: Configure firewall (Debian family -> ufw)
+  ansible.builtin.include_tasks: debian.yml
+  when: ansible_os_family == 'Debian'
+
+- name: Configure firewall (RedHat family -> firewalld)
+  ansible.builtin.include_tasks: redhat.yml
+  when: ansible_os_family == 'RedHat'

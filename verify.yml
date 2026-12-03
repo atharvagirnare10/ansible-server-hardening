@@ -1,0 +1,36 @@
+---
+# Run after site.yml:  ansible-playbook verify.yml
+- name: Verify hardening was applied
+  hosts: all
+  become: true
+  tasks:
+    - name: Read effective sshd config
+      ansible.builtin.command: sshd -T
+      register: sshd_cfg
+      changed_when: false
+
+    - name: Assert SSH settings
+      ansible.builtin.assert:
+        that:
+          - "'permitrootlogin no' in sshd_cfg.stdout"
+          - "'passwordauthentication no' in sshd_cfg.stdout"
+          - "'pubkeyauthentication yes' in sshd_cfg.stdout"
+        success_msg: "SSH is hardened"
+
+    - name: Check ufw (Debian family)
+      ansible.builtin.command: ufw status
+      register: ufw_status
+      changed_when: false
+      when: ansible_os_family == 'Debian'
+
+    - name: Check firewalld (RedHat family)
+      ansible.builtin.command: firewall-cmd --state
+      register: fwd_state
+      changed_when: false
+      when: ansible_os_family == 'RedHat'
+
+    - name: Assert firewall is running
+      ansible.builtin.assert:
+        that:
+          - (ufw_status.stdout | default('')) is search('Status: active') or (fwd_state.stdout | default('')) == 'running'
+        success_msg: "Firewall is active"

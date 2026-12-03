@@ -1,0 +1,4 @@
+inventory/hosts.ini
+*.retry
+.vault_pass
+*.pem

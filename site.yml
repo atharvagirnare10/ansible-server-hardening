@@ -1,0 +1,9 @@
+---
+- name: Provision and harden servers
+  hosts: all
+  become: true
+  roles:
+    - common
+    - users          # must run before ssh_hardening so keys exist
+    - ssh_hardening
+    - firewall       # last: SSH rule is added before the firewall is enabled

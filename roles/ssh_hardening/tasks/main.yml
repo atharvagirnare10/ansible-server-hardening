@@ -1,0 +1,29 @@
+---
+# Lockout protection: never disable passwords unless a key-based login exists.
+- name: Refuse to continue if admin SSH keys are missing or still placeholders
+  ansible.builtin.assert:
+    that:
+      - admin_users | length > 0
+      - "'REPLACE_ME' not in (admin_users | map(attribute='ssh_public_key') | join(' '))"
+    fail_msg: "Set real SSH public keys in group_vars/all.yml before hardening SSH."
+
+- name: Refuse to continue if the current login user would be locked out
+  ansible.builtin.assert:
+    that:
+      - ansible_user in (admin_users | map(attribute='name') | list + ssh_extra_allowed_users)
+    fail_msg: >-
+      You connect as '{{ ansible_user }}' but AllowUsers would exclude it.
+      Add it to ssh_extra_allowed_users or switch ansible_user to an admin user.
+  when: ansible_user is defined
+
+# Drop-in named 00-* so it is read FIRST (sshd uses first-match-wins).
+# Ubuntu cloud images ship 50-cloud-init.conf with PasswordAuthentication yes.
+- name: Install hardened sshd drop-in
+  ansible.builtin.template:
+    src: 00-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/00-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Restart sshd

@@ -1,0 +1,31 @@
+---
+- name: Create admin users
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    shell: /bin/bash
+    groups: "{{ admin_group }}"
+    append: true
+    create_home: true
+  loop: "{{ admin_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Install SSH public keys
+  ansible.posix.authorized_key:
+    user: "{{ item.name }}"
+    key: "{{ item.ssh_public_key }}"
+    state: present
+  loop: "{{ admin_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+# Key-only users have no password, so sudo must not ask for one.
+# Trade-off: fine for lab/portfolio servers; tighten for production.
+- name: Allow admin group to sudo without password
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/90-admins
+    content: "%{{ admin_group }} ALL=(ALL) NOPASSWD:ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
