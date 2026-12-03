@@ -1,27 +1,19 @@
----
-# ---- Users -----------------------------------------------------------
-# Replace the key with YOUR public key (cat ~/.ssh/id_ed25519.pub)
+# users
 admin_users:
   - name: devops
-    ssh_public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMXaUlGBfVbTDGeYx+wo/4NYvfEApD+Q6AN5IwMXvFgy atharva@HP"
+    ssh_public_key: "--paste key--"
 
-# Group that grants sudo: "sudo" on Debian/Ubuntu, "wheel" on RHEL family
+# Giving root level priveleges
 admin_group: "{{ 'sudo' if ansible_os_family == 'Debian' else 'wheel' }}"
 
-# ---- SSH -------------------------------------------------------------
-# Users allowed to SSH in besides admin_users. Add your bootstrap user
-# (e.g. ubuntu) here if you still connect as it after the first run.
+# SSH
 ssh_extra_allowed_users:
   - ubuntu
 ssh_max_auth_tries: 3
-
-# ---- Firewall --------------------------------------------------------
+#firewall with the ports
 firewall_allowed_tcp_ports:
   - 22
-  # - 80
-  # - 443
-
-# ---- Common ----------------------------------------------------------
+  
 timezone: "UTC"
 common_packages:
   - curl
