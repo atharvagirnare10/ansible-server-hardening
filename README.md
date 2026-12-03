@@ -201,13 +201,6 @@ Expected: **"SSH is hardened"** and **"Firewall is active"**.
 | Run playbook a 2nd time | `ansible-playbook site.yml` | `changed=0` (idempotent) |
 | Verify playbook | `ansible-playbook verify.yml` | ✅ All checks pass |
 
-**Screenshots:**
-
-<!-- Add your own screenshots here -->
-- `docs/01-first-run.png`: first playbook run
-- `docs/02-verify-pass.png`: verify.yml passing
-- `docs/03-root-rejected.png`: root and password login rejected
-- `docs/04-second-run-changed0.png`: idempotent second run
 
 ## 10. Design decisions (and why)
 
